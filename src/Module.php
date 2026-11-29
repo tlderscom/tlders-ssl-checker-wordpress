@@ -1,6 +1,7 @@
 <?php
 namespace TLDers\Ssl;
 
+use TLDers\Core\Features;
 use TLDers\Core\Domain;
 use TLDers\Core\Module as Base;
 use WP_REST_Request;
@@ -20,7 +21,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.1.0';
+		return '0.2.0';
 	}
 
 	public function description(): string {
@@ -29,6 +30,24 @@ final class Module extends Base {
 
 	public function shortcodes(): array {
 		return array( 'tlders_ssl_checker' );
+	}
+
+	public function free_features(): array {
+		return array(
+			__( 'Certificate validity, chain, hostname match and expiry check', 'tlders-ssl-checker' ),
+			__( 'Daily expiry watchlist with email alerts', 'tlders-ssl-checker' ),
+			__( 'Caching and per-visitor rate limits', 'tlders-ssl-checker' ),
+			__( 'Shortcode and block', 'tlders-ssl-checker' ),
+		);
+	}
+
+	public function pro_features(): array {
+		return array(
+			'ssl.grade' => array( 'label' => __( 'TLS configuration grade', 'tlders-ssl-checker' ), 'description' => __( 'Tests which TLS versions a server accepts and how strong its cipher and key are, and gives an A to F grade.', 'tlders-ssl-checker' ) ),
+			'ssl.alerts' => array( 'label' => __( 'Slack, Discord and webhook alerts', 'tlders-ssl-checker' ), 'description' => __( 'Watchlist problems are also posted to a webhook.', 'tlders-ssl-checker' ) ),
+			'ssl.ports' => array( 'label' => __( 'Other ports and mail servers', 'tlders-ssl-checker' ), 'description' => __( 'Check any port, including SMTP, IMAP and POP3 servers that use STARTTLS, and watch them daily.', 'tlders-ssl-checker' ) ),
+			'ssl.report' => array( 'label' => __( 'Monthly certificate report', 'tlders-ssl-checker' ), 'description' => __( 'An email on the 1st of each month with every watched certificate, attached as CSV.', 'tlders-ssl-checker' ) ),
+		);
 	}
 
 	public function settings_fields(): array {
@@ -79,7 +98,7 @@ final class Module extends Base {
 
 	/* ----------------------------------------------------------- Watchlist */
 
-	private function watchlist(): array {
+	public function watchlist(): array {
 		$hosts = array();
 		foreach ( preg_split( '/\R/', (string) $this->setting( 'watchlist' ) ) as $line ) {
 			$h = Domain::normalize( $line );
@@ -109,6 +128,8 @@ final class Module extends Base {
 			}
 		}
 		update_option( self::RESULTS_OPTION, $results, false );
+		/** After the daily watchlist check (TLDers Pro sends webhook alerts and reports from here). */
+		do_action( 'tlders_ssl_watchlist_checked', $results, $problems, $this );
 
 		$to = (string) $this->setting( 'alert_email' );
 		if ( $problems && is_email( $to ) ) {
@@ -143,8 +164,19 @@ final class Module extends Base {
 
 		if ( ! $results ) {
 			echo '<p>' . esc_html__( 'No checks have run yet.', 'tlders-ssl-checker' ) . '</p>';
-			return;
+		} else {
+			$this->render_results( $results );
 		}
+		/** TLDers Pro adds its SSL tools here. */
+		do_action( 'tlders_ssl_settings_extra', $this );
+		foreach ( array_keys( $this->pro_features() ) as $id ) {
+			if ( ! Features::can_use( $id ) ) {
+				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+			}
+		}
+	}
+
+	private function render_results( array $results ): void {
 		echo '<table class="widefat striped" style="margin-top:1em"><thead><tr><th>Host</th><th>Days left</th><th>Expires</th><th>Issuer</th><th>Trusted</th><th>Checked</th></tr></thead><tbody>';
 		foreach ( $results as $host => $r ) {
 			if ( isset( $r['error'] ) ) {
@@ -159,7 +191,7 @@ final class Module extends Base {
 				(int) $r['days_left'],
 				esc_html( wp_date( get_option( 'date_format' ), strtotime( $r['valid_to'] ) ) ),
 				esc_html( $r['issuer'] ),
-				$r['trusted'] && $r['hostname_match'] ? '✔' : '✖',
+				$r['trusted'] && $r['hostname_match'] ? '✓' : '✕',
 				esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $r['checked_at'] ) ) )
 			);
 		}

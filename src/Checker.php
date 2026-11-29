@@ -30,9 +30,21 @@ final class Checker {
 		}
 
 		[ $params, $meta ] = $conn;
-		$leaf              = $params['options']['ssl']['peer_certificate'] ?? null;
-		$chain             = $params['options']['ssl']['peer_certificate_chain'] ?? array();
-		$cert              = $leaf ? openssl_x509_parse( $leaf ) : false;
+		return self::describe( $host, $ip, $params, $meta, $trusted, $trusted ? null : wp_strip_all_tags( $verified->get_error_message() ) );
+	}
+
+	/**
+	 * Turn a captured handshake into the result array. Public so other code (e.g. TLDers Pro's
+	 * STARTTLS checks) reports certificates the same way.
+	 *
+	 * @param array $params stream_context_get_params() of the TLS stream (with captured certificates).
+	 * @param array $meta   stream_get_meta_data() of the TLS stream.
+	 * @return array|WP_Error
+	 */
+	public static function describe( string $host, string $ip, array $params, array $meta, bool $trusted, ?string $trust_error ) {
+		$leaf  = $params['options']['ssl']['peer_certificate'] ?? null;
+		$chain = $params['options']['ssl']['peer_certificate_chain'] ?? array();
+		$cert  = $leaf ? openssl_x509_parse( $leaf ) : false;
 
 		if ( ! $cert ) {
 			return new WP_Error( 'tlders_ssl_no_cert', __( 'The server did not present a certificate.', 'tlders-ssl-checker' ), array( 'status' => 502 ) );
@@ -64,7 +76,7 @@ final class Checker {
 			'host'           => $host,
 			'ip'             => $ip,
 			'trusted'        => $trusted,
-			'trust_error'    => $trusted ? null : wp_strip_all_tags( $verified->get_error_message() ),
+			'trust_error'    => $trusted ? null : $trust_error,
 			'hostname_match' => self::matches( $host, $sans, $cert['subject']['CN'] ?? '' ),
 			'subject'        => $cert['subject']['CN'] ?? '',
 			'issuer'         => trim( ( $cert['issuer']['O'] ?? '' ) . ' ' . ( $cert['issuer']['CN'] ?? '' ) ),
@@ -121,7 +133,7 @@ final class Checker {
 		return array( $params, $meta );
 	}
 
-	private static function matches( string $host, array $sans, string $cn ): bool {
+	public static function matches( string $host, array $sans, string $cn ): bool {
 		$names = $sans ?: array( strtolower( $cn ) );
 		foreach ( $names as $name ) {
 			if ( $name === $host ) {
