@@ -2,10 +2,10 @@
 Contributors: tlders
 Tags: ssl checker, ssl certificate, tls, https, certificate expiry
 Requires at least: 6.5
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: tlders-core
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,6 +35,9 @@ Deleting the plugin stops the daily check. Settings and the last results are kep
 To check a certificate, your server opens a TLS connection to the hostname being checked (port 443) and reads the certificate it presents. No data about your site or visitors is sent to that server beyond a normal TLS handshake.
 
 == Changelog ==
+
+= 0.2.1 =
+* Tested with WordPress 7.1. Code fixes found by Plugin Check.
 
 = 0.2.0 =
 * The watchlist table shows ✓ and ✕ as text (WordPress turned ✔ into an image).

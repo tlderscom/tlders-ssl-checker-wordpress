@@ -21,7 +21,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.2.0';
+		return '0.2.1';
 	}
 
 	public function description(): string {
@@ -158,8 +158,8 @@ final class Module extends Base {
 		printf(
 			'<form method="post" action="%s"><input type="hidden" name="action" value="tlders_ssl_run_now">%s%s</form>',
 			esc_url( admin_url( 'admin-post.php' ) ),
-			wp_nonce_field( 'tlders_ssl_run_now', '_wpnonce', true, false ),
-			get_submit_button( __( 'Check now', 'tlders-ssl-checker' ), 'secondary', 'submit', false )
+			wp_nonce_field( 'tlders_ssl_run_now', '_wpnonce', true, false ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML built by WordPress core.
+			get_submit_button( __( 'Check now', 'tlders-ssl-checker' ), 'secondary', 'submit', false ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML built by WordPress core.
 		);
 
 		if ( ! $results ) {

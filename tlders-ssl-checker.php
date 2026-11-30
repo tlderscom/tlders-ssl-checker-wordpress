@@ -3,7 +3,7 @@
  * Plugin Name:       TLDers SSL Checker
  * Plugin URI:        https://tlders.com/
  * Description:       SSL/TLS certificate validity, chain and expiry checks, plus a daily expiry watchlist with email alerts. Shortcode: [tlders_ssl_checker]
- * Version:           0.2.0
+ * Version:           0.2.1
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Requires Plugins:  tlders-core
