@@ -2,7 +2,7 @@
 
 SSL/TLS certificate validity, chain and expiry checks, plus a daily expiry watchlist with email alerts. Shortcode: [tlders_ssl_checker]
 
-**Requires:** [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.3.0 or newer**, which must be installed and active first.
+**Requires:** [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.4.0 or newer**, which must be installed and active first.
 
 **Requirements:** WordPress 6.5+, PHP 8.0+.
 

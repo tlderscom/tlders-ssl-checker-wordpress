@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: tlders-core
-Stable tag: 0.2.1
+Stable tag: 0.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,6 +35,10 @@ Deleting the plugin stops the daily check. Settings and the last results are kep
 To check a certificate, your server opens a TLS connection to the hostname being checked (port 443) and reads the certificate it presents. No data about your site or visitors is sent to that server beyond a normal TLS handshake.
 
 == Changelog ==
+
+= 0.2.2 =
+* Filter and escape output (WordPress.org plugin review).
+* Requires TLDers Core 0.4.0.
 
 = 0.2.1 =
 * Tested with WordPress 7.1. Code fixes found by Plugin Check.

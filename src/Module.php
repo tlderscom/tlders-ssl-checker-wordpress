@@ -21,7 +21,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.2.1';
+		return '0.2.2';
 	}
 
 	public function description(): string {
@@ -93,7 +93,7 @@ final class Module extends Base {
 	public function shortcode( $atts ): string {
 		$this->enqueue_assets();
 		$field = '<input type="text" name="domain" placeholder="example.com" required aria-label="' . esc_attr__( 'Domain name', 'tlders-ssl-checker' ) . '" spellcheck="false">';
-		return $this->tool_markup( 'tlders-ssl', $field, __( 'Check SSL', 'tlders-ssl-checker' ) );
+		return self::kses( $this->tool_markup( 'tlders-ssl', $field, __( 'Check SSL', 'tlders-ssl-checker' ) ) );
 	}
 
 	/* ----------------------------------------------------------- Watchlist */
@@ -155,12 +155,12 @@ final class Module extends Base {
 	protected function render_settings_extra(): void {
 		$results = (array) get_option( self::RESULTS_OPTION, array() );
 		echo '<h2>' . esc_html__( 'Watchlist status', 'tlders-ssl-checker' ) . '</h2>';
-		printf(
+		echo wp_kses( sprintf(
 			'<form method="post" action="%s"><input type="hidden" name="action" value="tlders_ssl_run_now">%s%s</form>',
 			esc_url( admin_url( 'admin-post.php' ) ),
-			wp_nonce_field( 'tlders_ssl_run_now', '_wpnonce', true, false ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML built by WordPress core.
-			get_submit_button( __( 'Check now', 'tlders-ssl-checker' ), 'secondary', 'submit', false ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML built by WordPress core.
-		);
+			wp_nonce_field( 'tlders_ssl_run_now', '_wpnonce', true, false ),
+			get_submit_button( __( 'Check now', 'tlders-ssl-checker' ), 'secondary', 'submit', false )
+		), \TLDers\Core\Module::allowed_html() );
 
 		if ( ! $results ) {
 			echo '<p>' . esc_html__( 'No checks have run yet.', 'tlders-ssl-checker' ) . '</p>';
@@ -171,7 +171,7 @@ final class Module extends Base {
 		do_action( 'tlders_ssl_settings_extra', $this );
 		foreach ( array_keys( $this->pro_features() ) as $id ) {
 			if ( ! Features::can_use( $id ) ) {
-				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+				echo wp_kses( Features::locked( $id ), \TLDers\Core\Module::allowed_html() );
 			}
 		}
 	}
