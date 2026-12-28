@@ -2,6 +2,7 @@
 namespace TLDers\Ssl;
 
 use TLDers\Core\Domain;
+use TLDers\Core\Http;
 use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
@@ -72,7 +73,8 @@ final class Checker {
 			$issuer_chain[] = $p['subject']['CN'] ?? ( $p['subject']['O'] ?? '?' );
 		}
 
-		return array(
+		// Certificate and handshake text comes from the remote server: sanitized here, before anything stores it.
+		return Http::sanitize( array(
 			'host'           => $host,
 			'ip'             => $ip,
 			'trusted'        => $trusted,
@@ -93,7 +95,7 @@ final class Checker {
 			'cipher'         => $meta['crypto']['cipher_name'] ?? '',
 			'chain'          => $issuer_chain,
 			'checked_at'     => gmdate( 'c', $now ),
-		);
+		) );
 	}
 
 	/** @return array{0:array,1:array}|WP_Error [stream context params, stream meta] */
@@ -124,6 +126,7 @@ final class Checker {
 		if ( ! $fp ) {
 			$detail = $errors ? end( $errors ) : $errstr;
 			$detail = preg_replace( '/^stream_socket_client\(\):\s*/', '', (string) $detail );
+			$detail = sanitize_text_field( (string) $detail );
 			return new WP_Error( 'tlders_ssl_connect', $detail ?: __( 'TLS handshake failed.', 'tlders-ssl-checker' ), array( 'status' => 502 ) );
 		}
 
